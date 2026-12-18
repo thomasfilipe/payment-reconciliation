@@ -1,0 +1,7 @@
+
+Payment reconciliation — check
+
+T1 Unsettled payments... 2/2  same id and amount ✓  50,000 lines in under 5s ✓
+T2 Fees................. 2/2  half a cent goes up ✓  exact with decimal rates ✓
+Check files............. ec5fa073
+
