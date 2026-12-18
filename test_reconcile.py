@@ -3,7 +3,7 @@
 import time
 import unittest
 
-from reconcile import find_unsettled
+from reconcile import find_unsettled, merchant_fee_cents
 
 
 def line(payment_id, amount_cents):
@@ -44,6 +44,30 @@ class FindUnsettledTest(unittest.TestCase):
 
         self.assertEqual(result, ["p0"])
         self.assertLess(elapsed, 5)
+
+
+class MerchantFeeCentsTest(unittest.TestCase):
+    def assert_fees(self, cases):
+        for amount_cents, rate_percent, expected in cases:
+            with self.subTest(amount_cents=amount_cents, rate_percent=rate_percent):
+                fee = merchant_fee_cents(amount_cents, rate_percent)
+                self.assertEqual(fee, expected)
+                self.assertIsInstance(fee, int)
+
+    def test_half_a_cent_goes_up(self):
+        # Exact fees: 0.5, 1.5, 2.5, 20.5
+        self.assert_fees([(50, "1", 1), (150, "1", 2), (250, "1", 3), (1025, "2", 21)])
+
+    def test_half_a_cent_goes_up_with_decimal_rates(self):
+        # Exact fees: 34.5 and 38.5, which float stores as slightly less
+        self.assert_fees([(3000, "1.15", 35), (5500, "0.7", 39)])
+
+    def test_other_fractions_go_to_the_nearest_cent(self):
+        # Exact fees: 2.49, 2.51, 29.145
+        self.assert_fees([(249, "1", 2), (251, "1", 3), (1005, "2.9", 29)])
+
+    def test_whole_and_zero_fees(self):
+        self.assert_fees([(1000, "2.9", 29), (0, "2.9", 0), (1000, "0", 0)])
 
 
 if __name__ == "__main__":

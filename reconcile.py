@@ -7,6 +7,8 @@ Rules (from the finance team):
    Rates come from the merchant contract as text, for example "2.9".
 """
 
+from decimal import ROUND_HALF_UP, Decimal
+
 
 def find_unsettled(payments, settlements):
     """Ids of the payments with no matching settlement, in the order of `payments`.
@@ -19,7 +21,8 @@ def find_unsettled(payments, settlements):
 
 def merchant_fee_cents(amount_cents, rate_percent):
     """Fee in whole cents for one payment. rate_percent is text, for example "2.9"."""
-    return round(amount_cents * float(rate_percent) / 100)
+    fee = amount_cents * Decimal(rate_percent) / 100
+    return int(fee.quantize(Decimal("1"), rounding=ROUND_HALF_UP))
 
 
 if __name__ == "__main__":
